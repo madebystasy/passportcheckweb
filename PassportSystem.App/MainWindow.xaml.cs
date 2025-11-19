@@ -8,17 +8,23 @@ using System.IO;
 using System.Text;
 using System;
 using System.Windows.Media;
+using System.Threading.Tasks;
+using PassportSystem.App.Services;
+using PassportSystem.App.Models; // Добавьте эту директиву
 
 namespace PassportSystem.App
 {
     public partial class MainWindow : Window
     {
         private AppDbContext? _context;
-        private List<Passport> _allPassports = new List<Passport>();
+        private List<PassportSystem.App.Models.Passport> _allPassports = new List<PassportSystem.App.Models.Passport>();
+        private readonly PassportOCRService _ocrService;
+        private List<string> _selectedImagePaths = new List<string>();
 
         public MainWindow()
         {
             InitializeComponent();
+            _ocrService = new PassportOCRService();
             InitializeDatabase();
             LoadPassports();
             RefreshStatistics();
@@ -27,7 +33,7 @@ namespace PassportSystem.App
         private void InitializeDatabase()
         {
             _context = new AppDbContext();
-            _context.UpdateDatabase(); // Добавьте эту строку
+            _context.UpdateDatabase();
             _context.Database.EnsureCreated();
             if (!_context.Passports.Any())
             {
@@ -40,12 +46,11 @@ namespace PassportSystem.App
             if (_context != null)
             {
                 _allPassports = _context.Passports.ToList();
-
-                // Настраиваем DataGrid для русского языка
                 ConfigureDataGrid();
                 PassportsDataGrid.ItemsSource = _allPassports;
             }
         }
+
         private void ConfigureDataGrid()
         {
             PassportsDataGrid.AutoGenerateColumns = false;
@@ -126,74 +131,228 @@ namespace PassportSystem.App
                 Width = 200
             });
         }
+
         private void AddSampleData()
         {
             if (_context == null) return;
 
             var samplePassports = new[]
             {
-                new Passport { LastName = "Иванов", FirstName = "Иван", MiddleName = "Иванович",
-                             Series = "45", Number = "123456", VerificationStatus = PassportStatus.Valid },
-                new Passport { LastName = "Петрова", FirstName = "Мария", MiddleName = "Сергеевна",
-                             Series = "46", Number = "654321", VerificationStatus = PassportStatus.Invalid },
-                new Passport { LastName = "Сидоров", FirstName = "Алексей", MiddleName = "Петрович",
-                             Series = "47", Number = "789012", VerificationStatus = PassportStatus.NotChecked },
-                new Passport { LastName = "Козлова", FirstName = "Ольга", MiddleName = "Владимировна",
-                             Series = "48", Number = "345678", VerificationStatus = PassportStatus.NotFound },
-                new Passport { LastName = "Никитин", FirstName = "Дмитрий", MiddleName = "Сергеевич",
-                             Series = "49", Number = "901234", VerificationStatus = PassportStatus.Warning }
+                new PassportSystem.App.Models.Passport {
+                    LastName = "Иванов",
+                    FirstName = "Иван",
+                    MiddleName = "Иванович",
+                    Series = "4511",
+                    Number = "123456",
+                    VerificationStatus = PassportStatus.Valid
+                },
+                new PassportSystem.App.Models.Passport {
+                    LastName = "Петрова",
+                    FirstName = "Мария",
+                    MiddleName = "Сергеевна",
+                    Series = "4612",
+                    Number = "654321",
+                    VerificationStatus = PassportStatus.Invalid
+                },
+                new PassportSystem.App.Models.Passport {
+                    LastName = "Сидоров",
+                    FirstName = "Алексей",
+                    MiddleName = "Петрович",
+                    Series = "4713",
+                    Number = "789012",
+                    VerificationStatus = PassportStatus.NotChecked
+                },
+                new PassportSystem.App.Models.Passport {
+                    LastName = "Козлова",
+                    FirstName = "Ольга",
+                    MiddleName = "Владимировна",
+                    Series = "4814",
+                    Number = "345678",
+                    VerificationStatus = PassportStatus.NotFound
+                },
+                new PassportSystem.App.Models.Passport {
+                    LastName = "Никитин",
+                    FirstName = "Дмитрий",
+                    MiddleName = "Сергеевич",
+                    Series = "4915",
+                    Number = "901234",
+                    VerificationStatus = PassportStatus.Warning
+                }
             };
 
             _context.Passports.AddRange(samplePassports);
             _context.SaveChanges();
         }
 
-        // === ОСНОВНЫЕ МЕТОДЫ ===
+        // === МЕТОДЫ РАСПОЗНАВАНИЯ ПАСПОРТОВ ===
 
         private void SelectImageFiles_Click(object sender, RoutedEventArgs e)
         {
             var openFileDialog = new OpenFileDialog
             {
-                Filter = "Image files (*.jpg; *.jpeg; *.png)|*.jpg; *.jpeg; *.png|All files (*.*)|*.*",
+                Filter = "Изображения (*.jpg;*.jpeg;*.png;*.bmp;*.tiff)|*.jpg;*.jpeg;*.png;*.bmp;*.tiff",
+                Title = "Выберите сканы паспортов",
                 Multiselect = true
             };
 
             if (openFileDialog.ShowDialog() == true)
             {
-                SelectedFilesText.Text = $"Выбрано файлов: {openFileDialog.FileNames.Length}\n" +
-                                        string.Join("\n", openFileDialog.FileNames.Take(3));
+                _selectedImagePaths = openFileDialog.FileNames.ToList();
+                SelectedFilesText.Text = $"Выбрано файлов: {_selectedImagePaths.Count}\n" +
+                                       string.Join("\n", _selectedImagePaths.Select(Path.GetFileName));
             }
         }
 
-        private void ProcessScans_Click(object sender, RoutedEventArgs e)
+        private async void ProcessScans_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Функция распознавания сканов будет реализована позже", "Информация",
-                          MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void SaveManualEntry_Click(object sender, RoutedEventArgs e)
-        {
-            if (_context == null) return;
-
-            if (string.IsNullOrWhiteSpace(LastNameTextBox.Text) ||
-                string.IsNullOrWhiteSpace(FirstNameTextBox.Text))
+            if (_selectedImagePaths.Count == 0)
             {
-                MessageBox.Show("Заполните обязательные поля: Фамилия и Имя", "Ошибка",
+                MessageBox.Show("Сначала выберите файлы изображений", "Внимание",
                               MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             try
             {
-                var passport = new Passport
+                // Показываем индикатор прогресса
+                var progressWindow = CreateProgressWindow();
+                progressWindow.Show();
+
+                // Запускаем распознавание в отдельном потоке
+                var recognizedData = await Task.Run(() => _ocrService.RecognizeMultiplePassports(_selectedImagePaths));
+
+                progressWindow.Close();
+
+                // Обрабатываем результаты
+                ProcessRecognitionResults(recognizedData);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при распознавании: {ex.Message}", "Ошибка",
+                              MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private Window CreateProgressWindow()
+        {
+            return new Window
+            {
+                Title = "Распознавание...",
+                Width = 300,
+                Height = 100,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this,
+                Content = new StackPanel
                 {
-                    LastName = LastNameTextBox.Text,
-                    FirstName = FirstNameTextBox.Text,
-                    MiddleName = MiddleNameTextBox.Text,
-                    Series = SeriesTextBox.Text,
-                    Number = NumberTextBox.Text,
-                    VerificationStatus = PassportStatus.NotChecked
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Children =
+                    {
+                        new ProgressBar { IsIndeterminate = true, Height = 20, Width = 200, Margin = new Thickness(10) },
+                        new TextBlock { Text = "Обработка изображений...", Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center }
+                    }
+                }
+            };
+        }
+
+        private void ProcessRecognitionResults(List<PassportData> results)
+        {
+            int successCount = 0;
+            int errorCount = 0;
+
+            var recognizedPassports = new List<PassportData>();
+
+            foreach (var result in results)
+            {
+                recognizedPassports.Add(result);
+
+                if (result.IsRecognized && result.IsValid)
+                {
+                    successCount++;
+
+                    // Автоматически заполняем форму первым успешным результатом
+                    if (successCount == 1)
+                    {
+                        FillFormWithRecognizedData(result);
+                    }
+                }
+                else
+                {
+                    errorCount++;
+                }
+            }
+
+            // Показываем результаты
+            ShowRecognitionSummary(successCount, errorCount, recognizedPassports);
+        }
+
+        private void FillFormWithRecognizedData(PassportData data)
+        {
+            LastNameTextBox.Text = data.LastName;
+            FirstNameTextBox.Text = data.FirstName;
+            MiddleNameTextBox.Text = data.MiddleName;
+            SeriesTextBox.Text = data.Series;
+            NumberTextBox.Text = data.Number;
+        }
+
+        private void ShowRecognitionSummary(int successCount, int errorCount, List<PassportData> recognizedPassports)
+        {
+            var message = $"📊 Результаты распознавания:\n\n" +
+                         $"✅ Успешно: {successCount} файлов\n" +
+                         $"❌ С ошибками: {errorCount} файлов\n\n" +
+                         $"Данные из первого успешного распознавания автоматически заполнены в форму.\n" +
+                         $"Проверьте корректность и нажмите 'Сохранить в базу'.";
+
+            if (errorCount > 0)
+            {
+                message += $"\n\nФайлы с ошибками:\n";
+                foreach (var passport in recognizedPassports.Where(p => !p.IsValid))
+                {
+                    message += $"- {passport.FileName}: {passport.Error}\n";
+                }
+            }
+
+            MessageBox.Show(message, "Распознавание завершено",
+                          MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        // === ОСНОВНЫЕ МЕТОДЫ ===
+
+        private void SaveManualEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if (_context == null) return;
+
+            if (string.IsNullOrWhiteSpace(LastNameTextBox.Text) ||
+                string.IsNullOrWhiteSpace(FirstNameTextBox.Text) ||
+                string.IsNullOrWhiteSpace(SeriesTextBox.Text) ||
+                string.IsNullOrWhiteSpace(NumberTextBox.Text))
+            {
+                MessageBox.Show("Заполните обязательные поля: Фамилия, Имя, Серия, Номер", "Ошибка",
+                              MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                var passport = new PassportSystem.App.Models.Passport
+                {
+                    LastName = LastNameTextBox.Text.Trim(),
+                    FirstName = FirstNameTextBox.Text.Trim(),
+                    MiddleName = MiddleNameTextBox.Text.Trim(),
+                    Series = SeriesTextBox.Text.Trim(),
+                    Number = NumberTextBox.Text.Trim(),
+                    VerificationStatus = PassportStatus.NotChecked,
+                    SourceFile = _selectedImagePaths.Count > 0 ? string.Join(";", _selectedImagePaths.Select(Path.GetFileName)) : "manual"
                 };
+
+                // Валидация данных перед сохранением
+                var validationResult = ValidatePassportData(passport);
+                if (!validationResult.IsValid)
+                {
+                    MessageBox.Show(validationResult.ErrorMessage, "Ошибка валидации",
+                                  MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
                 _context.Passports.Add(passport);
                 _context.SaveChanges();
@@ -214,11 +373,13 @@ namespace PassportSystem.App
 
         private void ClearInputFields()
         {
-            LastNameTextBox.Text = "";
-            FirstNameTextBox.Text = "";
-            MiddleNameTextBox.Text = "";
-            SeriesTextBox.Text = "";
-            NumberTextBox.Text = "";
+            LastNameTextBox.Clear();
+            FirstNameTextBox.Clear();
+            MiddleNameTextBox.Clear();
+            SeriesTextBox.Clear();
+            NumberTextBox.Clear();
+            SelectedFilesText.Text = string.Empty;
+            _selectedImagePaths.Clear();
         }
 
         // === ФИЛЬТРАЦИЯ И ПОИСК ===
@@ -274,7 +435,6 @@ namespace PassportSystem.App
         {
             try
             {
-                // Временная заглушка для Excel
                 var saveDialog = new SaveFileDialog
                 {
                     Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*",
@@ -327,7 +487,7 @@ namespace PassportSystem.App
                         var parts = lines[i].Split('\t');
                         if (parts.Length >= 2 && !string.IsNullOrWhiteSpace(parts[0]) && !string.IsNullOrWhiteSpace(parts[1]))
                         {
-                            var passport = new Passport
+                            var passport = new PassportSystem.App.Models.Passport
                             {
                                 LastName = parts[0],
                                 FirstName = parts[1],
@@ -402,6 +562,7 @@ namespace PassportSystem.App
                               MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
         private void GenerateReport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -466,7 +627,7 @@ namespace PassportSystem.App
 
             if (result == MessageBoxResult.Yes)
             {
-                _context.ClearDatabase(); // Используем новый метод
+                _context.ClearDatabase();
                 LoadPassports();
                 RefreshStatistics();
                 MessageBox.Show("База данных полностью очищена. ID сброшены.", "Успех",
@@ -484,8 +645,9 @@ namespace PassportSystem.App
             MessageBox.Show("Тестовые данные добавлены", "Успех",
                           MessageBoxButton.OK, MessageBoxImage.Information);
         }
+
         // === ВАЛИДАЦИЯ ДАННЫХ ===
-        private ValidationResult ValidatePassportData(Passport passport)
+        private ValidationResult ValidatePassportData(PassportSystem.App.Models.Passport passport)
         {
             // Проверка серии (должна быть 4 цифры)
             if (passport.Series.Length != 4 || !passport.Series.All(char.IsDigit))
@@ -509,7 +671,7 @@ namespace PassportSystem.App
         }
 
         // === ИМИТАЦИЯ ПРОВЕРКИ НА САЙТЕ ===
-        private SiteVerificationResult SimulateSiteVerification(Passport passport)
+        private SiteVerificationResult SimulateSiteVerification(PassportSystem.App.Models.Passport passport)
         {
             var random = new Random();
 
@@ -538,5 +700,4 @@ namespace PassportSystem.App
             public string Notes { get; set; } = string.Empty;
         }
     }
-
 }
