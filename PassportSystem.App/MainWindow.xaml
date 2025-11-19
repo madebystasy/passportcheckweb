@@ -1,0 +1,213 @@
+﻿<Window x:Class="PassportSystem.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Паспортная система" Height="750" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка приложения -->
+        <Border Grid.Row="0" Background="#2D2D30" Padding="20" Height="80">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="🛡️" FontSize="24" Margin="0,0,15,0"/>
+                <TextBlock Text="Паспортная система" Foreground="White" FontSize="20" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Основной контент -->
+        <TabControl Grid.Row="1" Background="#252526" BorderThickness="0">
+
+            <!-- Вкладка 1: Добавление данных -->
+            <TabItem Header="📥 Добавление данных" Foreground="Black" FontSize="14" Padding="20,10">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+
+                        <!-- Загрузка сканов -->
+                        <GroupBox Header="📁 Загрузка сканов" Foreground="White" BorderBrush="#404040" Margin="0,0,0,20">
+                            <StackPanel Margin="10">
+                                <Button Content="Выбрать файлы изображений" 
+                                        Background="#007ACC" Foreground="White" BorderThickness="0" 
+                                        Padding="15,8" FontSize="14" Cursor="Hand"
+                                        Click="SelectImageFiles_Click" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="SelectedFilesText" Foreground="#CCCCCC" TextWrapping="Wrap" Height="60"/>
+                                <Button Content="Распознать выбранные файлы" 
+                                        Background="#238636" Foreground="White" BorderThickness="0" 
+                                        Padding="15,8" FontSize="14" Cursor="Hand"
+                                        Click="ProcessScans_Click" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- Ручной ввод -->
+                        <GroupBox Header="✏️ Ручной ввод" Foreground="White" BorderBrush="#404040" Margin="0,0,0,20">
+                            <StackPanel Margin="10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="5">
+                                        <TextBlock Text="Фамилия" Foreground="#CCCCCC" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="LastNameTextBox" Height="30" Background="#333333" 
+                                                 Foreground="White" BorderBrush="#555555"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="5">
+                                        <TextBlock Text="Имя" Foreground="#CCCCCC" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="FirstNameTextBox" Height="30" Background="#333333" 
+                                                 Foreground="White" BorderBrush="#555555"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Margin="5">
+                                        <TextBlock Text="Отчество" Foreground="#CCCCCC" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="MiddleNameTextBox" Height="30" Background="#333333" 
+                                                 Foreground="White" BorderBrush="#555555"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="5">
+                                        <TextBlock Text="Серия паспорта" Foreground="#CCCCCC" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="SeriesTextBox" Height="30" Background="#333333" 
+                                                 Foreground="White" BorderBrush="#555555"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="5">
+                                        <TextBlock Text="Номер паспорта" Foreground="#CCCCCC" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="NumberTextBox" Height="30" Background="#333333" 
+                                                 Foreground="White" BorderBrush="#555555"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button Content="💾 Сохранить в базу" 
+                                        Background="#238636" Foreground="White" BorderThickness="0" 
+                                        Padding="15,8" FontSize="14" Cursor="Hand"
+                                        Click="SaveManualEntry_Click" Margin="0,15,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Вкладка 2: Просмотр базы -->
+            <TabItem Header="📊 Просмотр базы данных" Foreground="Black" FontSize="14" Padding="20,10">
+                <StackPanel Margin="20">
+
+                    <!-- Панель фильтров -->
+                    <GroupBox Header="🔍 Фильтры и поиск" Foreground="White" BorderBrush="#404040" Margin="0,0,0,15">
+                        <StackPanel Margin="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox Grid.Column="0" x:Name="SearchTextBox" Height="30" Margin="5" 
+                                         Background="#333333" Foreground="White" BorderBrush="#555555"
+                                         TextChanged="SearchTextBox_TextChanged"
+                                         ToolTip="Поиск по ФИО, серии или номеру"/>
+
+                                <Button Grid.Column="1" Content="✅ Актуальные" Margin="5" 
+                                        Background="#238636" Foreground="White" BorderThickness="0" 
+                                        Padding="10,8" FontSize="12" Cursor="Hand"
+                                        Click="FilterValid_Click"
+                                        ToolTip="Показать только действительные паспорта"/>
+                                <Button Grid.Column="2" Content="❌ С ошибками" Margin="5" 
+                                        Background="#DA3633" Foreground="White" BorderThickness="0" 
+                                        Padding="10,8" FontSize="12" Cursor="Hand"
+                                        Click="FilterWithErrors_Click"
+                                        ToolTip="Показать недействительные паспорта"/>
+                                <Button Grid.Column="3" Content="🔄 Сбросить" Margin="5" 
+                                        Background="#007ACC" Foreground="White" BorderThickness="0" 
+                                        Padding="10,8" FontSize="12" Cursor="Hand"
+                                        Click="ResetFilters_Click"
+                                        ToolTip="Сбросить все фильтры"/>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Панель управления -->
+                    <GroupBox Header="🛠️ Управление базой" Foreground="White" BorderBrush="#404040" Margin="0,0,0,15">
+                        <StackPanel Margin="10" Orientation="Horizontal">
+                            <Button Content="📤 Экспорт в Excel" 
+                                    Background="#2196F3" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
+                                    Click="ExportToExcel_Click"
+                                    ToolTip="Экспортировать данные в Excel файл"/>
+                            <Button Content="📥 Импорт из Excel" 
+                                    Background="#FF9800" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
+                                    Click="ImportFromExcel_Click"
+                                    ToolTip="Импортировать данные из Excel файла"/>
+                            <Button Content="🔍 Проверить всю базу" 
+                                    Background="#4CAF50" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
+                                    Click="VerifyAllPassports_Click"
+                                    ToolTip="Запустить проверку всех непроверенных паспортов"/>
+                            <Button Content="📊 Сформировать отчет" 
+                                    Background="#9C27B0" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand"
+                                    Click="GenerateReport_Click"
+                                    ToolTip="Сформировать статистический отчет по базе"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Таблица данных -->
+                    <GroupBox Header="📋 Данные паспортов" Foreground="White" BorderBrush="#404040">
+                        <DataGrid x:Name="PassportsDataGrid" AutoGenerateColumns="False" 
+          Background="White" Foreground="Black" BorderBrush="LightGray"
+          IsReadOnly="True" Height="400"/>
+                    </GroupBox>
+
+                </StackPanel>
+            </TabItem>
+
+            <!-- Вкладка 3: Статистика -->
+            <TabItem Header="📈 Статистика" Foreground="Black" FontSize="14" Padding="20,10">
+                <StackPanel Margin="20">
+                    <GroupBox Header="📊 Статистика базы данных" Foreground="White" BorderBrush="#404040">
+                        <StackPanel Margin="15">
+                            <TextBlock x:Name="StatisticsText" Foreground="White" FontSize="14" 
+                                       TextWrapping="Wrap" TextAlignment="Left"/>
+                            <Button Content="🔄 Обновить статистику" 
+                                    Background="#007ACC" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,15,0,0"
+                                    Click="RefreshStatistics_Click"
+                                    HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="🎯 Быстрые действия" Foreground="White" BorderBrush="#404040" Margin="0,20,0,0">
+                        <WrapPanel Margin="15">
+                            <Button Content="🧹 Очистить базу" 
+                                    Background="#F44336" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="5"
+                                    Click="ClearDatabase_Click"
+                                    ToolTip="Удалить все записи из базы данных"/>
+                            <Button Content="🎲 Добавить тестовые данные" 
+                                    Background="#FF9800" Foreground="White" BorderThickness="0" 
+                                    Padding="15,8" FontSize="12" Cursor="Hand" Margin="5"
+                                    Click="AddTestData_Click"
+                                    ToolTip="Добавить демонстрационные данные"/>
+                        </WrapPanel>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>

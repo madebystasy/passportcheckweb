@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Проверка действительности паспорта";
+}
+
+<style>
+    body {
+        background-color: #f2f6fa;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background: #fff;
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    h4, h5, label {
+        color: #1a1a1a;
+        font-weight: 600;
+    }
+
+    .form-label {
+        font-size: 15px;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #d0d5dd;
+        padding: 10px 14px;
+        font-size: 15px;
+    }
+
+    .btn-primary {
+        background-color: #005bff;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        width: 100%;
+    }
+
+        .btn-primary:hover {
+            background-color: #0048cc;
+        }
+
+    .btn-outline-primary {
+        border: 1.5px solid #005bff;
+        color: #005bff;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+        background-color: white;
+        transition: 0.2s;
+        width: 100%;
+        margin-top: 10px;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #e8f0ff;
+        }
+
+    .alert {
+        border-radius: 12px;
+        font-weight: 500;
+        text-align: center;
+        border: none;
+    }
+
+    .alert-success {
+        background-color: #e7f6ec;
+        color: #2e7d32;
+    }
+
+    .alert-danger {
+        background-color: #fdecea;
+        color: #c62828;
+    }
+
+    .alert-warning {
+        background-color: #fff4e5;
+        color: #ed6c02;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .small-text {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .back-link {
+        color: #005bff;
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+    .passport-label {
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+</style>
+
+<div class="container d-flex justify-content-center mt-5 mb-5">
+    <div class="col-md-6 col-lg-5">
+
+        <!-- Начальный экран -->
+        @if (ViewBag.ShowInputForm == null && ViewBag.ShowResult == null)
+        {
+            <div class="card text-center">
+                <div class="card-header">
+                    <h4>Проверка действительности паспорта</h4>
+                </div>
+                <p class="small-text">
+                    С помощью услуги можно проверить действительность паспорта гражданина РФ
+                </p>
+                <form method="post" action="@Url.Action("Start")">
+                    <button type="submit" class="btn btn-primary">Начать</button>
+                </form>
+            </div>
+        }
+
+        <!-- Форма ввода данных -->
+        @if (ViewBag.ShowInputForm != null && ViewBag.ShowInputForm)
+        {
+            <div class="card">
+                <a href="@Url.Action("Check")" class="back-link">← Назад</a>
+                <h5 class="mt-3">Укажите данные</h5>
+                <div class="passport-label">Паспорт РФ</div>
+                <form method="post" action="@Url.Action("Verify")" class="mt-3">
+                    <div class="mb-3">
+                        <label for="series" class="form-label">Серия</label>
+                        <input type="text" class="form-control" id="series" name="series"
+                               maxlength="4" pattern="[0-9]{4}" required
+                               placeholder="4511">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="number" class="form-label">Номер</label>
+                        <input type="text" class="form-control" id="number" name="number"
+                               maxlength="6" pattern="[0-9]{6}" required
+                               placeholder="123456">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="lastName" class="form-label">Фамилия</label>
+                        <input type="text" class="form-control" id="lastName" name="lastName"
+                               required placeholder="Иванов">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="firstName" class="form-label">Имя</label>
+                        <input type="text" class="form-control" id="firstName" name="firstName"
+                               required placeholder="Иван">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Продолжить</button>
+                </form>
+            </div>
+        }
+
+        <!-- Результат проверки -->
+        @if (ViewBag.ShowResult != null && ViewBag.ShowResult && ViewBag.Result != null)
+        {
+            <div class="card">
+                <!-- Исправленная ссылка "Назад" - ведет на форму ввода -->
+                <a href="@Url.Action("InputForm")" class="back-link">← Назад</a>
+
+                <h5 class="mt-3">Сведения о действительности паспорта</h5>
+                <div class="mt-3">
+                    <p><strong>Серия и номер:</strong><br>@ViewBag.Result.Series @ViewBag.Result.Number</p>
+                    <p><strong>Статус документа:</strong><br>@ViewBag.Result.Status</p>
+                </div>
+
+                <div class="alert alert-@ViewBag.Result.Color mt-3">
+                    <h5 class="alert-heading">@ViewBag.Result.Status</h5>
+                </div>
+
+                <!-- Исправленная кнопка "Проверить другие данные" - ведет на форму ввода -->
+                <a href="@Url.Action("InputForm")" class="btn btn-primary">Проверить другие данные</a>
+                <a href="@Url.Action("Check")" class="btn btn-outline-primary">На главную</a>
+            </div>
+        }
+
+    </div>
+</div>

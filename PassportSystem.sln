@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PassportSystemApi", "PassportSystemApi\PassportSystemApi.csproj", "{A4D372AF-CCBC-485B-9026-5CF7F11E7C59}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PassportSystem.App", "PassportSystem.App\PassportSystem.App.csproj", "{EFD8BF6C-0A5E-481C-9149-A62AA4B0D030}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PassportSystem.Web", "PassportSystem.Web\PassportSystem.Web.csproj", "{DABB10C3-BBD1-4130-8AD6-9B4E4D5C27EF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A4D372AF-CCBC-485B-9026-5CF7F11E7C59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A4D372AF-CCBC-485B-9026-5CF7F11E7C59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A4D372AF-CCBC-485B-9026-5CF7F11E7C59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A4D372AF-CCBC-485B-9026-5CF7F11E7C59}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EFD8BF6C-0A5E-481C-9149-A62AA4B0D030}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EFD8BF6C-0A5E-481C-9149-A62AA4B0D030}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EFD8BF6C-0A5E-481C-9149-A62AA4B0D030}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EFD8BF6C-0A5E-481C-9149-A62AA4B0D030}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DABB10C3-BBD1-4130-8AD6-9B4E4D5C27EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DABB10C3-BBD1-4130-8AD6-9B4E4D5C27EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DABB10C3-BBD1-4130-8AD6-9B4E4D5C27EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DABB10C3-BBD1-4130-8AD6-9B4E4D5C27EF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3A9D8423-42C2-4F57-96DD-F1D27A613223}
+	EndGlobalSection
+EndGlobal

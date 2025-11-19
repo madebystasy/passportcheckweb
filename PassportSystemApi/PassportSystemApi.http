@@ -1,0 +1,6 @@
+@PassportSystemApi_HostAddress = http://localhost:5009
+
+GET {{PassportSystemApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
