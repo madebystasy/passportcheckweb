@@ -14,7 +14,7 @@
         <!-- Шапка приложения -->
         <Border Grid.Row="0" Background="#2D2D30" Padding="20" Height="80">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="🛡️" FontSize="24" Margin="0,0,15,0"/>
+                <TextBlock Text="📇" Foreground="White" FontSize="24" Margin="0,0,15,0"/>
                 <TextBlock Text="Паспортная система" Foreground="White" FontSize="20" FontWeight="Bold"/>
             </StackPanel>
         </Border>
