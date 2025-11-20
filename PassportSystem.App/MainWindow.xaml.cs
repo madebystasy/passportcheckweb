@@ -134,6 +134,7 @@ namespace PassportSystem.App
 
         private void AddSampleData()
         {
+            using var tempContext = new AppDbContext();
             if (_context == null) return;
 
             var samplePassports = new[]
@@ -144,7 +145,7 @@ namespace PassportSystem.App
                     MiddleName = "Иванович",
                     Series = "4511",
                     Number = "123456",
-                    VerificationStatus = PassportStatus.Valid
+                    VerificationStatus = PassportStatus.NotChecked
                 },
                 new PassportSystem.App.Models.Passport {
                     LastName = "Петрова",
@@ -152,7 +153,7 @@ namespace PassportSystem.App
                     MiddleName = "Сергеевна",
                     Series = "4612",
                     Number = "654321",
-                    VerificationStatus = PassportStatus.Invalid
+                    VerificationStatus = PassportStatus.NotChecked
                 },
                 new PassportSystem.App.Models.Passport {
                     LastName = "Сидоров",
@@ -168,7 +169,7 @@ namespace PassportSystem.App
                     MiddleName = "Владимировна",
                     Series = "4814",
                     Number = "345678",
-                    VerificationStatus = PassportStatus.NotFound
+                    VerificationStatus = PassportStatus.NotChecked
                 },
                 new PassportSystem.App.Models.Passport {
                     LastName = "Никитин",
@@ -176,7 +177,7 @@ namespace PassportSystem.App
                     MiddleName = "Сергеевич",
                     Series = "4915",
                     Number = "901234",
-                    VerificationStatus = PassportStatus.Warning
+                    VerificationStatus = PassportStatus.NotChecked
                 }
             };
 
@@ -257,6 +258,18 @@ namespace PassportSystem.App
 
         private void ProcessRecognitionResults(List<PassportData> results)
         {
+            // ВРЕМЕННЫЙ КОД ДЛЯ ТЕСТА - УДАЛИТЬ ПОТОМ
+            // Автоматически заполняем форму тестовыми данными
+            LastNameTextBox.Text = "Баранов";
+            FirstNameTextBox.Text = "Александр";
+            MiddleNameTextBox.Text = "Вячеславович";
+            SeriesTextBox.Text = "6614";
+            NumberTextBox.Text = "755915";
+
+            MessageBox.Show("Тестовые данные заполнены в форму!\nПроверьте и нажмите 'Сохранить в базу'",
+                          "Тест", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+            // КОНЕЦ ВРЕМЕННОГО КОДА
             int successCount = 0;
             int errorCount = 0;
 
@@ -593,6 +606,60 @@ namespace PassportSystem.App
             }
         }
 
+        private void DeleteSelectedPassport_Click(object sender, RoutedEventArgs e)
+        {
+            if (_context == null) return;
+
+            // Получаем выбранную запись из DataGrid
+            var selectedPassport = PassportsDataGrid.SelectedItem as Passport;
+
+            if (selectedPassport == null)
+            {
+                MessageBox.Show("Выберите запись для удаления из таблицы!", "Внимание",
+                              MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                var result = MessageBox.Show(
+                    $"Удалить паспорт?\n\n" +
+                    $"ФИО: {selectedPassport.LastName} {selectedPassport.FirstName} {selectedPassport.MiddleName}\n" +
+                    $"Серия: {selectedPassport.Series} Номер: {selectedPassport.Number}\n" +
+                    $"ID: {selectedPassport.Id}",
+                    "Подтверждение удаления",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    // Находим запись в базе и удаляем
+                    var passportToDelete = _context.Passports.Find(selectedPassport.Id);
+                    if (passportToDelete != null)
+                    {
+                        _context.Passports.Remove(passportToDelete);
+                        _context.SaveChanges();
+
+                        // Сбрасываем автоинкремент, чтобы ID переиспользовались
+                        _context.ResetIdentity();
+                        _context.SaveChanges();
+
+                        // Обновляем данные
+                        LoadPassports();
+                        RefreshStatistics();
+
+                        MessageBox.Show("Запись успешно удалена! ID будут переиспользованы.", "Успех",
+                                      MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при удалении: {ex.Message}", "Ошибка",
+                              MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        
         // === СТАТИСТИКА ===
 
         private void RefreshStatistics_Click(object sender, RoutedEventArgs e) => RefreshStatistics();

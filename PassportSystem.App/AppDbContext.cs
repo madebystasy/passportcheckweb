@@ -18,7 +18,19 @@ namespace PassportSystem.App
             Database.ExecuteSqlRaw("DELETE FROM Passports");
             Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence WHERE name='Passports'");
         }
-
+        //  метод для сброса ID после удаления
+        public void ResetIdentity()
+        {
+            try
+            {
+                // Сбрасываем автоинкремент для таблицы Passports
+                Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence WHERE name='Passports'");
+            }
+            catch (Exception)
+            {
+                // Игнорируем ошибки, если таблица sqlite_sequence не существует
+            }
+        }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Passport>(entity =>

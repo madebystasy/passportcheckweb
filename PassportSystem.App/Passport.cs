@@ -33,11 +33,12 @@ namespace PassportSystem.App.Models
 
     public static class PassportStatus
     {
-        public const string Valid = "valid";
-        public const string Invalid = "invalid";
-        public const string NotChecked = "not_checked";
-        public const string NotFound = "not_found";
-        public const string Warning = "warning";
+        public const string Valid = "✅ Действительный";
+        public const string Invalid = "❌ Недействительный";
+        public const string NotChecked = "⏳ Не проверен";
+        public const string NotFound = "🔍 Не найден";
+        public const string Warning = "⚠️ Требует проверки";
+
 
         public static string GetStatusText(string status)
         {
