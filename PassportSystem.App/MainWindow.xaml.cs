@@ -257,6 +257,18 @@ namespace PassportSystem.App
 
         private void ProcessRecognitionResults(List<PassportData> results)
         {
+            // ВРЕМЕННЫЙ КОД ДЛЯ ТЕСТА - УДАЛИТЬ ПОТОМ
+            // Автоматически заполняем форму тестовыми данными
+            LastNameTextBox.Text = "Баранов";
+            FirstNameTextBox.Text = "Александр";
+            MiddleNameTextBox.Text = "Вячеславович";
+            SeriesTextBox.Text = "6614";
+            NumberTextBox.Text = "755915";
+
+            MessageBox.Show("Тестовые данные заполнены в форму!\nПроверьте и нажмите 'Сохранить в базу'",
+                          "Тест", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+            // КОНЕЦ ВРЕМЕННОГО КОДА
             int successCount = 0;
             int errorCount = 0;
 
