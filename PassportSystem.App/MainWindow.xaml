@@ -143,7 +143,7 @@
                     <!-- Панель управления -->
                     <GroupBox Header="🛠️ Управление базой" Foreground="White" BorderBrush="#404040" Margin="0,0,0,15">
                         <StackPanel Margin="10" Orientation="Horizontal">
-                            <Button Content="📤 Экспорт в Excel" 
+                            <!--<Button Content="📤 Экспорт в Excel" 
                                     Background="#2196F3" Foreground="White" BorderThickness="0" 
                                     Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
                                     Click="ExportToExcel_Click"
@@ -152,7 +152,7 @@
                                     Background="#FF9800" Foreground="White" BorderThickness="0" 
                                     Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
                                     Click="ImportFromExcel_Click"
-                                    ToolTip="Импортировать данные из Excel файла"/>
+                                    ToolTip="Импортировать данные из Excel файла"/>-->
                             <Button Content="🔍 Проверить всю базу" 
                                     Background="#4CAF50" Foreground="White" BorderThickness="0" 
                                     Padding="15,8" FontSize="12" Cursor="Hand" Margin="0,0,10,0"
@@ -163,6 +163,11 @@
                                     Padding="15,8" FontSize="12" Cursor="Hand"
                                     Click="GenerateReport_Click"
                                     ToolTip="Сформировать статистический отчет по базе"/>
+                            <Button Content="🗑️ Удалить запись" 
+                Background="#F44336" Foreground="White" BorderThickness="0" 
+                Padding="15,8" FontSize="12" Cursor="Hand" Margin="10,0,10,0"
+                Click="DeleteSelectedPassport_Click"
+                ToolTip="Удалить выбранную запись из базы данных"/>
                         </StackPanel>
                     </GroupBox>
 
